@@ -3,33 +3,139 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Moje portfólio — začiatok</title>
-  <!-- Vzhľad stránky je v samostatnom súbore styles.css (vrstva CSS) -->
+  <title>SmartHealth</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand-logo" href="#asistenti" aria-label="SmartHealth, úvodná stránka">
+        <img src="img/smarthealt.png" alt="SmartHealth – zdravie, krása, starostlivosť">
+      </a>
+      <nav class="top-actions" aria-label="Používateľské menu">
+        <a href="#profil" data-view="profil"><span class="nav-icon profile-icon" aria-hidden="true"></span>Profil</a>
+        <a href="#kosik" data-view="kosik">
+          <svg class="cart-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.5a2 2 0 0 0 1.9-1.4L22 8H6"></path>
+            <circle cx="10" cy="20" r="1"></circle>
+            <circle cx="18" cy="20" r="1"></circle>
+          </svg>
+          Košík
+        </a>
+      </nav>
+    </header>
 
-  <main class="uvitanie">
-    <div class="emoji">👋</div>
-    <h1>Tu vznikne moje portfólio</h1>
-    <p class="podtext">
-      Toto je štartová stránka kurzu <strong>Tvorba webstránok</strong>.
-      Odteraz ju budeš meniť ty — s pomocou AI asistenta.
-    </p>
+    <div class="workspace">
+      <aside class="sidebar">
+        <nav class="side-nav" aria-label="Kategórie">
+          <a href="#zdravie" data-view="zdravie">Starostlivosť o vlasy</a>
+          <a href="#profil" data-view="profil">Profil</a>
+          <a href="#zdravie" data-view="zdravie">Imunita</a>
+          <a href="#asistenti" data-view="asistenti" aria-current="page">Asistenti</a>
+          <a href="#zdravie" data-view="zdravie">Vitamíny</a>
+          <a href="#zdravie" data-view="zdravie">Zdravie</a>
+          <a href="#zdravie" data-view="zdravie">Starostlivosť o pleť</a>
+          <a href="#zdravie" data-view="zdravie">Aromaterapia</a>
+          <a href="#kontakt" data-view="kontakt">Kontakt</a>
+        </nav>
+      </aside>
 
-    <div class="karta">
-      <p class="karta-nadpis">Ako začať:</p>
-      <ol>
-        <li>Otvor <strong>Copilot Chat</strong> (ikona Copilota vpravo) — sem píšeš, čo chceš vytvoriť.</li>
-        <li>Tento súbor <code>index.html</code> si pozri v <strong>živom náhľade</strong>: pravý klik naň → <em>Show Preview</em>.</li>
-        <li>Choď na <strong>Blok 7</strong> kurzu a postupuj podľa neho.</li>
-      </ol>
+      <main class="content">
+        <section class="page-panel" id="asistenti" data-panel="asistenti">
+          <div class="section-heading"><h1>Asistenti</h1></div>
+          <div class="tile-grid assistant-grid" aria-label="Asistenti">
+            <button class="assistant-card" type="button" aria-label="Matej Novák, asistent zdravia" aria-pressed="false" style="--card-position: 0% 0%"></button>
+            <button class="assistant-card" type="button" aria-label="Kristína Fialová, asistent krásy" aria-pressed="false" style="--card-position: 50% 0%"></button>
+            <button class="assistant-card" type="button" aria-label="Tomáš Kováč, asistent starostlivosti" aria-pressed="false" style="--card-position: 100% 0%"></button>
+            <button class="assistant-card" type="button" aria-label="Lucia Horváthová, asistentka poradenstva" aria-pressed="false" style="--card-position: 0% 100%"></button>
+            <button class="assistant-card" type="button" aria-label="Filip Matuška, asistent informácií" aria-pressed="false" style="--card-position: 50% 100%"></button>
+            <button class="assistant-card" type="button" aria-label="Nina Vargová, asistentka porovnania" aria-pressed="false" style="--card-position: 100% 100%"></button>
+          </div>
+        </section>
+
+        <section class="page-panel" id="zdravie" data-panel="zdravie" hidden>
+          <div class="section-heading"><h1>Zdravie</h1></div>
+          <div class="tile-grid product-grid" aria-label="Produkty">
+            <article class="tile"><div class="image-placeholder" aria-hidden="true"></div><div class="tile-copy"><h2>Produkt</h2><div class="text-line"></div></div></article>
+            <article class="tile"><div class="image-placeholder" aria-hidden="true"></div><div class="tile-copy"><h2>Produkt</h2><div class="text-line"></div></div></article>
+            <article class="tile"><div class="image-placeholder" aria-hidden="true"></div><div class="tile-copy"><h2>Produkt</h2><div class="text-line"></div></div></article>
+            <article class="tile"><div class="image-placeholder" aria-hidden="true"></div><div class="tile-copy"><h2>Produkt</h2><div class="text-line"></div></div></article>
+            <article class="tile"><div class="image-placeholder" aria-hidden="true"></div><div class="tile-copy"><h2>Produkt</h2><div class="text-line"></div></div></article>
+            <article class="tile"><div class="image-placeholder" aria-hidden="true"></div><div class="tile-copy"><h2>Produkt</h2><div class="text-line"></div></div></article>
+            <article class="tile"><div class="image-placeholder" aria-hidden="true"></div><div class="tile-copy"><h2>Produkt</h2><div class="text-line"></div></div></article>
+            <article class="tile"><div class="image-placeholder" aria-hidden="true"></div><div class="tile-copy"><h2>Produkt</h2><div class="text-line"></div></div></article>
+          </div>
+        </section>
+
+        <section class="page-panel" id="profil" data-panel="profil" hidden>
+          <div class="section-heading"><h1>Profil</h1></div>
+          <div class="profile-layout">
+            <div class="profile-placeholder" aria-hidden="true"><div class="avatar-placeholder"></div><div class="text-line"></div></div>
+            <div class="profile-details">
+              <label>Meno a Priezvisko<input type="text" autocomplete="name"></label>
+              <label>Adresa<input type="text" autocomplete="street-address"></label>
+              <h2>História objednávok</h2>
+              <div class="order-placeholder" aria-hidden="true"><span>Produkt</span><span>Produkt</span><span>Produkt</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="page-panel" id="kontakt" data-panel="kontakt" hidden>
+          <div class="section-heading"><h1>Kontakt</h1></div>
+          <div class="contact-layout">
+            <div><h2>Kontakt</h2><p>Online Chat</p></div>
+            <div class="chat-placeholder" aria-hidden="true"></div>
+          </div>
+        </section>
+
+        <section class="page-panel" id="kosik" data-panel="kosik" hidden>
+          <div class="section-heading"><h1>Košík</h1></div>
+          <div class="cart-layout">
+            <div class="cart-items">
+              <article class="cart-item"><div class="image-placeholder" aria-hidden="true"></div><div><h2>Produkt</h2><div class="text-line"></div></div></article>
+              <article class="cart-item"><div class="image-placeholder" aria-hidden="true"></div><div><h2>Produkt</h2><div class="text-line"></div></div></article>
+              <article class="cart-item"><div class="image-placeholder" aria-hidden="true"></div><div><h2>Produkt</h2><div class="text-line"></div></div></article>
+            </div>
+            <aside class="cart-summary"><h2>Košík</h2><div class="text-line"></div><button type="button">Pokračovať</button></aside>
+          </div>
+        </section>
+      </main>
     </div>
+  </div>
 
-    <p class="poznamka">
-      Keď spravíš prvú zmenu, tento text pokojne zmaž — je len na úvod.
-    </p>
-  </main>
+  <script>
+    const panels = document.querySelectorAll("[data-panel]");
+    const navigationLinks = document.querySelectorAll("[data-view]");
+    const assistantCards = document.querySelectorAll(".assistant-card");
 
+    function showView() {
+      const currentView = window.location.hash.slice(1) || "asistenti";
+      const knownView = document.querySelector(`[data-panel="${currentView}"]`) ? currentView : "asistenti";
+
+      panels.forEach((panel) => {
+        panel.hidden = panel.dataset.panel !== knownView;
+      });
+
+      navigationLinks.forEach((link) => {
+        if (link.dataset.view === knownView) {
+          link.setAttribute("aria-current", "page");
+        } else {
+          link.removeAttribute("aria-current");
+        }
+      });
+    }
+
+    window.addEventListener("hashchange", showView);
+    showView();
+
+    assistantCards.forEach((card) => {
+      card.addEventListener("click", () => {
+        assistantCards.forEach((item) => {
+          const selected = item === card;
+          item.setAttribute("aria-pressed", String(selected));
+        });
+      });
+    });
+  </script>
 </body>
 </html>
