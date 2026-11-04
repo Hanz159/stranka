@@ -4,12 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SmartHealth</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <div class="app-shell">
     <header class="topbar">
-      <a class="brand-logo" href="#asistenti" aria-label="SmartHealth, úvodná stránka">
+      <a class="brand-logo" href="#domov" aria-label="SmartHealth, úvodná stránka">
         <img src="img/smarthealt.png" alt="SmartHealth – zdravie, krása, starostlivosť">
       </a>
       <nav class="top-actions" aria-label="Používateľské menu">
@@ -34,19 +35,59 @@
     <div class="workspace">
       <aside class="sidebar">
         <nav class="side-nav" aria-label="Kategórie">
-          <a href="#zdravie" data-view="zdravie">Zdravie</a>
-          <a href="#vitaminy" data-view="zdravie">Vitamíny</a>
-          <a href="#imunita" data-view="zdravie">Imunita</a>
-          <a href="#vlasy" data-view="zdravie">Starostlivosť o vlasy</a>
-          <a href="#plet" data-view="zdravie">Starostlivosť o pleť</a>
-          <a href="#aromaterapia" data-view="zdravie">Aromaterapia</a>
-          <a href="#asistenti" data-view="asistenti" aria-current="page">Asistenti</a>
+          <a href="#domov" data-view="domov" aria-current="page">Domov</a>
+          <a href="#imunita" data-view="imunita">Imunita</a>
+          <a href="#vitaminy" data-view="vitaminy">Vitamíny</a>
+          <a href="#plet" data-view="plet">Starostlivosť o pleť</a>
+          <a href="#aromaterapia" data-view="aromaterapia">Aromaterapia</a>
+          <a href="#asistenti" data-view="asistenti">Asistenti</a>
           <a href="#kontakt" data-view="kontakt">Kontakt</a>
         </nav>
       </aside>
 
       <main class="content">
-        <section class="page-panel" id="asistenti" data-panel="asistenti">
+        <section class="page-panel" id="domov" data-panel="domov">
+          <div class="home-hero">
+            <p class="home-eyebrow">SmartHealth · zdravie, krása, starostlivosť</p>
+            <h1>Vyberte si starostlivosť, ktorá vám vyhovuje</h1>
+            <p>Objavte produkty pre každodennú pohodu a starostlivosť o pleť.</p>
+            <a class="home-cta" href="#imunita">Preskúmať produkty</a>
+          </div>
+          <section class="showcase-section" aria-labelledby="top-products-heading">
+            <div class="section-heading">
+              <h2 id="top-products-heading">TOP Produkty</h2>
+            </div>
+            <div class="tile-grid product-grid" data-home-products="top" aria-label="Tri TOP produkty"></div>
+          </section>
+          <section class="showcase-section" aria-labelledby="recommended-products-heading">
+            <div class="section-heading">
+              <h2 id="recommended-products-heading">Odporúčame</h2>
+            </div>
+            <div class="tile-grid product-grid" data-home-products="recommended" aria-label="Tri odporúčané produkty"></div>
+          </section>
+        </section>
+
+        <section class="page-panel" id="imunita" data-panel="imunita" hidden>
+          <div class="section-heading"><h1>Imunita</h1></div>
+          <div class="tile-grid product-grid" data-category-products="imunita" aria-label="Produkty pre imunitu"></div>
+        </section>
+
+        <section class="page-panel" id="vitaminy" data-panel="vitaminy" hidden>
+          <div class="section-heading"><h1>Vitamíny</h1></div>
+          <div class="tile-grid product-grid" data-category-products="vitaminy" aria-label="Vitamíny a výživové doplnky"></div>
+        </section>
+
+        <section class="page-panel" id="plet" data-panel="plet" hidden>
+          <div class="section-heading"><h1>Starostlivosť o pleť</h1></div>
+          <div class="tile-grid product-grid" data-category-products="plet" aria-label="Produkty na starostlivosť o pleť"></div>
+        </section>
+
+        <section class="page-panel" id="aromaterapia" data-panel="aromaterapia" hidden>
+          <div class="section-heading"><h1>Aromaterapia</h1></div>
+          <div class="tile-grid product-grid" data-category-products="aromaterapia" aria-label="Produkty na aromaterapiu"></div>
+        </section>
+
+        <section class="page-panel" id="asistenti" data-panel="asistenti" hidden>
           <div class="section-heading"><h1>Asistenti</h1></div>
           <div class="tile-grid assistant-grid" aria-label="Asistenti">
             <button class="assistant-card" type="button" data-assistant="matej" aria-label="Matej Novák, asistent zdravia" aria-pressed="false" style="--card-position: 0% 0%"></button>
@@ -65,20 +106,6 @@
             </div>
             <a class="assistant-chat" data-contact-chat>Napísať asistentovi <span data-contact-hours></span></a>
           </section>
-        </section>
-
-        <section class="page-panel" id="zdravie" data-panel="zdravie" hidden>
-          <div class="section-heading"><h1>Zdravie</h1></div>
-          <div class="tile-grid product-grid" aria-label="Produkty">
-            <article class="tile"><div class="image-placeholder" aria-hidden="true"></div><div class="tile-copy"><h2>Produkt</h2><div class="text-line"></div></div></article>
-            <article class="tile"><div class="image-placeholder" aria-hidden="true"></div><div class="tile-copy"><h2>Produkt</h2><div class="text-line"></div></div></article>
-            <article class="tile"><div class="image-placeholder" aria-hidden="true"></div><div class="tile-copy"><h2>Produkt</h2><div class="text-line"></div></div></article>
-            <article class="tile"><div class="image-placeholder" aria-hidden="true"></div><div class="tile-copy"><h2>Produkt</h2><div class="text-line"></div></div></article>
-            <article class="tile"><div class="image-placeholder" aria-hidden="true"></div><div class="tile-copy"><h2>Produkt</h2><div class="text-line"></div></div></article>
-            <article class="tile"><div class="image-placeholder" aria-hidden="true"></div><div class="tile-copy"><h2>Produkt</h2><div class="text-line"></div></div></article>
-            <article class="tile"><div class="image-placeholder" aria-hidden="true"></div><div class="tile-copy"><h2>Produkt</h2><div class="text-line"></div></div></article>
-            <article class="tile"><div class="image-placeholder" aria-hidden="true"></div><div class="tile-copy"><h2>Produkt</h2><div class="text-line"></div></div></article>
-          </div>
         </section>
 
         <section class="page-panel" id="profil" data-panel="profil" hidden>
@@ -136,6 +163,102 @@
     const navigationLinks = document.querySelectorAll("[data-view]");
     const assistantCards = document.querySelectorAll(".assistant-card");
     const assistantContactPanel = document.querySelector("#assistant-contact");
+    const products = [
+      { id: "uppervit-c", name: "UpperVit-C", category: "imunita", description: "Denná dávka obsahuje 600 mg štandardizovaného vitamínu C.", price: "42,60 €" },
+      { id: "vitamin-d3-komplex", name: "Vitamín D3 komplex", category: "imunita", description: "Vitamín D3 získaný z lišajníka s vybranými kofaktormi.", price: "31,90 €" },
+      { id: "echinacea", name: "Echinacea", category: "imunita", description: "Výživový doplnok s echinaceou a zinkom.", price: "32,80 €" },
+      { id: "msa-komplex", name: "MSA komplex", category: "imunita", description: "Komplex húb určený ako doplnok pri fyzickej a psychickej záťaži." },
+      { id: "echinacina-drops", name: "Echinacina drops", category: "imunita", description: "Kvapky s echinaceou, zinkom a ovocnými šťavami.", price: "41,90 €" },
+      { id: "narosan-cucoriedka", name: "Narosan čučoriedka", category: "vitaminy", description: "Nápojový koncentrát s čučoriedkou a vitamínmi.", price: "59,90 €" },
+      { id: "kyselina-listova-komplex", name: "Kyselina listová komplex", category: "vitaminy", description: "Komplex s kyselinou listovou, vitamínom C a vitamínmi skupiny B.", price: "30,50 €" },
+      { id: "basico-tabs", name: "Basico tabs", category: "vitaminy", description: "Tablety s minerálnymi látkami a stopovými prvkami.", price: "37,60 €" },
+      { id: "kurkuma-komplex", name: "Kurkuma komplex", category: "vitaminy", description: "Kurkuma v kapsulovom výživovom doplnku." },
+      { id: "vivi-aloe", name: "Vivi Aloe", category: "vitaminy", description: "Nápoj zo šťavy aloe vera.", price: "67,30 €" },
+      { id: "basico-drink", name: "Basico drink", category: "vitaminy", description: "Práškový nápojový doplnok s minerálnymi látkami." },
+      { id: "kolagen-komplex", name: "Kolagén komplex", category: "plet", description: "Nápojový doplnok s kolagénovým hydrolyzátom typu I a III.", price: "86,60 €" },
+      { id: "hyaluron-komplex", name: "Hyalurón komplex", category: "plet", description: "Výživový doplnok s kyselinou hyalurónovou." },
+      { id: "vj-serum", name: "VJ sérum", category: "plet", description: "Pleťové sérum z radu Vital Just.", price: "51,20 €" },
+      { id: "vj-denny-krem", name: "VJ denný krém", category: "plet", description: "Denný krém na starostlivosť o pleť z radu Vital Just.", price: "51,20 €" },
+      { id: "vj-hydrogel", name: "VJ hydrogél", category: "plet", description: "Hydrogél na rannú a večernú starostlivosť o pleť.", price: "39,60 €" },
+      { id: "vj-nocny-krem", name: "VJ nočný krém", category: "plet", description: "Nočný krém na starostlivosť o pleť z radu Vital Just.", price: "51,20 €" },
+      { id: "olej-31-rastlin", name: "Olej z 31 liečivých rastlín", category: "aromaterapia", description: "Olejová zmes z 31 liečivých rastlín." },
+      { id: "tea-tree-olej", name: "Tea Tree olej s manukou a rosalinou", category: "aromaterapia", description: "Tea Tree olej doplnený o manuku a rosalinu." },
+      { id: "eukalyptovy-olej", name: "Eukalyptový olej", category: "aromaterapia", description: "Olej vhodný do aromalampy, difuzéra alebo masážnych zmesí.", price: "14,20 €" },
+      { id: "levandulovy-olej", name: "Levanduľový olej", category: "aromaterapia", description: "Olej na relaxačné rituály a masáže.", price: "16,30 €" },
+      { id: "guduchi-roll-on", name: "Guduchi Roll-On", category: "aromaterapia", description: "Vonná kompozícia s extraktom Guduchi a éterickými olejmi.", price: "32,20 €" },
+      { id: "olej-jedla-sibirska", name: "Olej z jedle sibírskej", category: "aromaterapia", description: "Esenciálny olej z jedle sibírskej." }
+    ].map((product, index) => ({
+      ...product,
+      image: `img/produkty/produkt-${String(index + 1).padStart(2, "0")}.png`
+    }));
+    const categoryNames = {
+      imunita: "Imunita",
+      vitaminy: "Vitamíny",
+      plet: "Starostlivosť o pleť",
+      aromaterapia: "Aromaterapia"
+    };
+    const featuredProducts = {
+      top: ["uppervit-c", "vitamin-d3-komplex", "vj-serum"],
+      recommended: ["kurkuma-komplex", "vj-hydrogel", "olej-31-rastlin"]
+    };
+
+    function createProductCard(product) {
+      const card = document.createElement("article");
+      card.className = "tile product-card";
+
+      const image = document.createElement("img");
+      image.src = product.image;
+      image.alt = `Balenie produktu ${product.name}`;
+      image.loading = "lazy";
+      image.decoding = "async";
+
+      const imageContainer = document.createElement("div");
+      imageContainer.className = "product-image";
+      imageContainer.append(image);
+
+      const copy = document.createElement("div");
+      copy.className = "tile-copy";
+
+      const name = document.createElement("h2");
+      name.textContent = product.name;
+      copy.append(name);
+
+      const description = document.createElement("p");
+      description.className = "product-description";
+      description.textContent = product.description;
+      copy.append(description);
+
+      const footer = document.createElement("div");
+      footer.className = "product-footer";
+      if (product.price) {
+        const price = document.createElement("p");
+        price.className = "product-price";
+        price.textContent = product.price;
+        footer.append(price);
+      }
+
+      const categoryLink = document.createElement("a");
+      categoryLink.href = `#${product.category}`;
+      categoryLink.textContent = `Zobraziť kategóriu: ${categoryNames[product.category]}`;
+      footer.append(categoryLink);
+
+      card.append(imageContainer, copy, footer);
+      return card;
+    }
+
+    function renderProducts(container, items) {
+      items.forEach((product) => container.append(createProductCard(product)));
+    }
+
+    document.querySelectorAll("[data-category-products]").forEach((container) => {
+      renderProducts(container, products.filter((product) => product.category === container.dataset.categoryProducts));
+    });
+
+    document.querySelectorAll("[data-home-products]").forEach((container) => {
+      const featuredIds = featuredProducts[container.dataset.homeProducts];
+      renderProducts(container, featuredIds.map((id) => products.find((product) => product.id === id)));
+    });
+
     const assistantContacts = {
       matej: { name: "Matej Novák", role: "Asistent zdravia", email: "zdravie@smarthealth.sk", phone: "+421 904 123 456", telephone: "+421904123456", hours: "Po – Pia, 8:00 – 18:00" },
       kristina: { name: "Kristína Fialová", role: "Asistent krásy", email: "krasa@smarthealth.sk", phone: "+421 904 123 457", telephone: "+421904123457", hours: "Po – Pia, 8:00 – 18:00" },
@@ -146,17 +269,15 @@
     };
 
     function showView() {
-      const currentRoute = window.location.hash.slice(1) || "asistenti";
-      const activeLink = Array.from(navigationLinks).find((link) => link.hash === `#${currentRoute}`);
-      const currentView = activeLink ? activeLink.dataset.view : currentRoute;
-      const knownView = document.querySelector(`[data-panel="${currentView}"]`) ? currentView : "asistenti";
+      const requestedView = window.location.hash.slice(1) || "domov";
+      const knownView = document.querySelector(`[data-panel="${requestedView}"]`) ? requestedView : "domov";
 
       panels.forEach((panel) => {
         panel.hidden = panel.dataset.panel !== knownView;
       });
 
       navigationLinks.forEach((link) => {
-        if (link.hash === `#${currentRoute}`) {
+        if (link.dataset.view === knownView) {
           link.setAttribute("aria-current", "page");
         } else {
           link.removeAttribute("aria-current");
