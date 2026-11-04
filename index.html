@@ -27,7 +27,7 @@
             <circle cx="10" cy="20" r="1"></circle>
             <circle cx="18" cy="20" r="1"></circle>
           </svg>
-          Košík
+          Košík <span class="cart-count" data-cart-count aria-live="polite">0</span>
         </a>
       </nav>
     </header>
@@ -146,12 +146,13 @@
         <section class="page-panel" id="kosik" data-panel="kosik" hidden>
           <div class="section-heading"><h1>Košík</h1></div>
           <div class="cart-layout">
-            <div class="cart-items">
-              <article class="cart-item"><div class="image-placeholder" aria-hidden="true"></div><div><h2>Produkt</h2><div class="text-line"></div></div></article>
-              <article class="cart-item"><div class="image-placeholder" aria-hidden="true"></div><div><h2>Produkt</h2><div class="text-line"></div></div></article>
-              <article class="cart-item"><div class="image-placeholder" aria-hidden="true"></div><div><h2>Produkt</h2><div class="text-line"></div></div></article>
-            </div>
-            <aside class="cart-summary"><h2>Košík</h2><div class="text-line"></div><button type="button">Pokračovať</button></aside>
+            <div class="cart-items" data-cart-items aria-live="polite"></div>
+            <aside class="cart-summary" aria-label="Súhrn košíka">
+              <h2>Súhrn košíka</h2>
+              <p class="cart-total">Medzisúčet <strong data-cart-total>0,00 €</strong></p>
+              <p class="cart-price-note" data-cart-price-note hidden></p>
+              <a class="cart-continue" href="#domov">Pokračovať v nákupe</a>
+            </aside>
           </div>
         </section>
       </main>
@@ -163,6 +164,11 @@
     const navigationLinks = document.querySelectorAll("[data-view]");
     const assistantCards = document.querySelectorAll(".assistant-card");
     const assistantContactPanel = document.querySelector("#assistant-contact");
+    const cart = new Map();
+    const cartItemsContainer = document.querySelector("[data-cart-items]");
+    const cartCount = document.querySelector("[data-cart-count]");
+    const cartTotal = document.querySelector("[data-cart-total]");
+    const cartPriceNote = document.querySelector("[data-cart-price-note]");
     const products = [
       { id: "uppervit-c", name: "UpperVit-C", category: "imunita", description: "Denná dávka obsahuje 600 mg štandardizovaného vitamínu C.", price: "42,60 €" },
       { id: "vitamin-d3-komplex", name: "Vitamín D3 komplex", category: "imunita", description: "Vitamín D3 získaný z lišajníka s vybranými kofaktormi.", price: "31,90 €" },
@@ -201,6 +207,99 @@
       top: ["uppervit-c", "vitamin-d3-komplex", "vj-serum"],
       recommended: ["kurkuma-komplex", "vj-hydrogel", "olej-31-rastlin"]
     };
+    const euroFormatter = new Intl.NumberFormat("sk-SK", {
+      style: "currency",
+      currency: "EUR"
+    });
+
+    function getProductPrice(product) {
+      if (!product.price) return null;
+      return Number(product.price.replace(/[^\d,]/g, "").replace(",", "."));
+    }
+
+    function renderCart() {
+      cartItemsContainer.replaceChildren();
+      const entries = Array.from(cart.values());
+      const itemCount = entries.reduce((total, entry) => total + entry.quantity, 0);
+      cartCount.textContent = String(itemCount);
+
+      if (entries.length === 0) {
+        const emptyMessage = document.createElement("p");
+        emptyMessage.className = "cart-empty";
+        emptyMessage.textContent = "Košík je zatiaľ prázdny.";
+        cartItemsContainer.append(emptyMessage);
+      }
+
+      let pricedSubtotal = 0;
+      let unpricedCount = 0;
+      entries.forEach(({ product, quantity }) => {
+        const price = getProductPrice(product);
+        if (price === null) {
+          unpricedCount += quantity;
+        } else {
+          pricedSubtotal += price * quantity;
+        }
+
+        const item = document.createElement("article");
+        item.className = "cart-item";
+
+        const image = document.createElement("img");
+        image.src = product.image;
+        image.alt = `Balenie produktu ${product.name}`;
+        image.loading = "lazy";
+
+        const details = document.createElement("div");
+        details.className = "cart-item-details";
+
+        const name = document.createElement("h2");
+        name.textContent = product.name;
+        details.append(name);
+
+        const itemPrice = document.createElement("p");
+        itemPrice.className = "cart-item-price";
+        itemPrice.textContent = price === null
+          ? "Cena nie je uvedená"
+          : `${euroFormatter.format(price)} za kus`;
+        details.append(itemPrice);
+
+        const controls = document.createElement("div");
+        controls.className = "cart-item-controls";
+        const decrease = document.createElement("button");
+        decrease.type = "button";
+        decrease.dataset.cartAction = "decrease";
+        decrease.dataset.productId = product.id;
+        decrease.setAttribute("aria-label", `Odobrať jeden kus produktu ${product.name}`);
+        decrease.textContent = "−";
+
+        const quantityLabel = document.createElement("span");
+        quantityLabel.textContent = `Počet: ${quantity}`;
+
+        const increase = document.createElement("button");
+        increase.type = "button";
+        increase.dataset.cartAction = "increase";
+        increase.dataset.productId = product.id;
+        increase.setAttribute("aria-label", `Pridať jeden kus produktu ${product.name}`);
+        increase.textContent = "+";
+
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "cart-remove";
+        remove.dataset.cartAction = "remove";
+        remove.dataset.productId = product.id;
+        remove.textContent = "Odstrániť";
+
+        controls.append(decrease, quantityLabel, increase, remove);
+        details.append(controls);
+        item.append(image, details);
+        cartItemsContainer.append(item);
+      });
+
+      cartTotal.textContent = euroFormatter.format(pricedSubtotal);
+      cartPriceNote.hidden = unpricedCount === 0;
+      cartPriceNote.textContent = unpricedCount > 0
+        ? `Cena ${unpricedCount === 1 ? "jedného produktu nie je" : `${unpricedCount} produktov nie je`} uvedená v zozname. Medzisúčet zahŕňa iba produkty so známou cenou.`
+        : "";
+    }
 
     function createProductCard(product) {
       const card = document.createElement("article");
@@ -240,7 +339,13 @@
       const categoryLink = document.createElement("a");
       categoryLink.href = `#${product.category}`;
       categoryLink.textContent = `Zobraziť kategóriu: ${categoryNames[product.category]}`;
-      footer.append(categoryLink);
+      const addButton = document.createElement("button");
+      addButton.type = "button";
+      addButton.className = "add-to-cart";
+      addButton.dataset.cartAction = "add";
+      addButton.dataset.productId = product.id;
+      addButton.textContent = "Pridať do košíka";
+      footer.append(categoryLink, addButton);
 
       card.append(imageContainer, copy, footer);
       return card;
@@ -258,6 +363,8 @@
       const featuredIds = featuredProducts[container.dataset.homeProducts];
       renderProducts(container, featuredIds.map((id) => products.find((product) => product.id === id)));
     });
+
+    renderCart();
 
     const assistantContacts = {
       matej: { name: "Matej Novák", role: "Asistent zdravia", email: "zdravie@smarthealth.sk", phone: "+421 904 123 456", telephone: "+421904123456", hours: "Po – Pia, 8:00 – 18:00" },
@@ -287,6 +394,37 @@
 
     window.addEventListener("hashchange", showView);
     showView();
+
+    document.querySelector(".content").addEventListener("click", (event) => {
+      if (!(event.target instanceof Element)) return;
+      const button = event.target.closest("button[data-cart-action]");
+      if (!(button instanceof HTMLButtonElement)) return;
+
+      const product = products.find((item) => item.id === button.dataset.productId);
+      if (!product) return;
+
+      const entry = cart.get(product.id);
+      switch (button.dataset.cartAction) {
+        case "add":
+        case "increase":
+          cart.set(product.id, { product, quantity: (entry?.quantity ?? 0) + 1 });
+          break;
+        case "decrease":
+          if (entry && entry.quantity > 1) {
+            cart.set(product.id, { product, quantity: entry.quantity - 1 });
+          } else {
+            cart.delete(product.id);
+          }
+          break;
+        case "remove":
+          cart.delete(product.id);
+          break;
+        default:
+          return;
+      }
+
+      renderCart();
+    });
 
     assistantCards.forEach((card) => {
       card.addEventListener("click", () => {
