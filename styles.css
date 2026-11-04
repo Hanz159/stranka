@@ -327,30 +327,17 @@ body {
   border: 1px solid #aeb8bd;
 }
 
-.profile-icon {
-  border-radius: 50%;
-}
-
-.profile-icon::before {
-  position: absolute;
-  top: 3px;
-  left: 6px;
-  width: 6px;
-  height: 6px;
-  border: 1px solid #aeb8bd;
-  border-radius: 50%;
-  content: "";
-}
-
-.profile-icon::after {
-  position: absolute;
-  bottom: 2px;
-  left: 3px;
-  width: 12px;
-  height: 6px;
-  border: 1px solid #aeb8bd;
-  border-radius: 8px 8px 5px 5px;
-  content: "";
+.top-actions .profile-icon {
+  width: 21px;
+  height: 21px;
+  flex: 0 0 21px;
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
 }
 
 .cart-icon {
@@ -518,7 +505,7 @@ body {
 
 .profile-placeholder,
 .profile-details,
-.chat-placeholder,
+.map-frame,
 .cart-summary {
   border: 1px solid var(--line);
   background: #fff;
@@ -600,8 +587,45 @@ body {
   font-size: 13px;
 }
 
-.chat-placeholder {
-  min-height: 280px;
+.contact-details h2 {
+  margin-bottom: 4px;
+  color: var(--ink);
+  font-family: Lora, Georgia, serif;
+  font-size: 20px;
+}
+
+.contact-details address {
+  margin: 18px 0 12px;
+  color: var(--ink);
+  font-size: 14px;
+  font-style: normal;
+  line-height: 1.6;
+}
+
+.contact-details a {
+  width: fit-content;
+  display: block;
+  margin: 7px 0;
+  color: var(--red-dark);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.contact-details a:hover {
+  color: var(--green);
+}
+
+.map-frame {
+  min-height: 300px;
+  overflow: hidden;
+}
+
+.map-frame iframe {
+  width: 100%;
+  height: 300px;
+  display: block;
+  border: 0;
 }
 
 .cart-layout {
@@ -803,6 +827,11 @@ body {
   transition: box-shadow 160ms ease, border-color 160ms ease, transform 160ms ease;
 }
 
+.assistant-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
 .assistant-card:hover {
   border-color: #c8b9a6;
   transform: translateY(-2px);
@@ -817,6 +846,85 @@ body {
 .assistant-card:focus-visible {
   outline: 3px solid var(--green);
   outline-offset: 3px;
+}
+
+.assistant-contact[hidden] {
+  display: none;
+}
+
+.assistant-contact {
+  margin-top: 18px;
+  padding: 18px 22px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 3px 12px rgba(51, 51, 51, 0.06);
+}
+
+.assistant-contact h2 {
+  color: var(--ink);
+  font-family: Lora, Georgia, serif;
+  font-size: 19px;
+}
+
+.assistant-role {
+  margin: 4px 0 16px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.assistant-contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 28px;
+}
+
+.assistant-contact-links a {
+  display: grid;
+  gap: 3px;
+  color: var(--red-dark);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.assistant-contact-links a span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.assistant-contact-links a:hover,
+.assistant-chat:hover {
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.assistant-chat {
+  width: fit-content;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 16px;
+  color: var(--red);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.assistant-chat span {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+@media (max-width: 700px) {
+  .assistant-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .assistant-contact {
+    padding: 16px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
