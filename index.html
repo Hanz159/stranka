@@ -13,6 +13,18 @@
       <a class="brand-logo" href="#domov" aria-label="SmartHealth, úvodná stránka">
         <img src="img/smarthealt.png" alt="SmartHealth – zdravie, krása, starostlivosť">
       </a>
+      <div class="header-message">
+        <span class="header-message-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false">
+            <path d="M19.5 4.5c-7.2.2-12 3.6-12 9.1a5.9 5.9 0 0 0 5.9 5.9c5.5 0 8.9-4.8 9.1-12l.1-3z"></path>
+            <path d="M5 20c2.4-4.1 5.7-7.4 10-10"></path>
+          </svg>
+        </span>
+        <span class="header-message-copy">
+          <strong>Vaša každodenná pohoda</strong>
+          <small>Starostlivo vybrané pre vás</small>
+        </span>
+      </div>
       <nav class="top-actions" aria-label="Používateľské menu">
         <a href="#profil" data-view="profil">
           <svg class="profile-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -110,14 +122,33 @@
 
         <section class="page-panel" id="profil" data-panel="profil" hidden>
           <div class="section-heading"><h1>Profil</h1></div>
-          <div class="profile-layout">
-            <div class="profile-placeholder" aria-hidden="true"><div class="avatar-placeholder"></div><div class="text-line"></div></div>
-            <div class="profile-details">
-              <label>Meno a Priezvisko<input type="text" autocomplete="name"></label>
-              <label>Adresa<input type="text" autocomplete="street-address"></label>
-              <h2>História objednávok</h2>
-              <div class="order-placeholder" aria-hidden="true"><span>Produkt</span><span>Produkt</span><span>Produkt</span></div>
+          <div class="profile-notice" data-profile-notice role="status" aria-live="polite"></div>
+          <form class="profile-login" data-profile-form>
+            <h2>Prihlásenie alebo vytvorenie profilu</h2>
+            <p>Pre demo profil zadaj heslo <strong>1111</strong>. Pri prvom prihlásení sa vytvorí profil s uvedeným menom.</p>
+            <label>Meno a priezvisko
+              <input name="profileName" type="text" autocomplete="name" required>
+            </label>
+            <label>Heslo
+              <input name="profilePassword" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="current-password" required>
+            </label>
+            <button class="checkout-submit" type="submit">Prihlásiť sa / vytvoriť profil</button>
+            <p class="profile-storage-note">Profil, body a história objednávok sa ukladajú iba v tomto prehliadači. Heslo ani údaje o platobnej karte sa neukladajú.</p>
+          </form>
+          <section class="profile-account" data-profile-account hidden>
+            <div class="loyalty-card">
+              <div>
+                <p class="loyalty-label">Vernostný program</p>
+                <h2 data-profile-name></h2>
+              </div>
+              <p class="loyalty-points"><strong data-loyalty-points>0</strong><span>bodov</span></p>
             </div>
+            <p class="loyalty-note">Za každé celé minuté euro v ukážkovej objednávke získaš 1 bod.</p>
+            <div class="profile-history">
+              <h2>História objednávok</h2>
+              <div class="profile-history-list" data-order-history aria-live="polite"></div>
+            </div>
+            <button class="profile-logout" type="button" data-profile-logout>Odhlásiť sa</button>
           </div>
         </section>
 
@@ -155,9 +186,10 @@
             </aside>
           </div>
           <div class="order-result" data-order-result role="status" aria-live="polite" hidden></div>
+          <p class="checkout-login-notice" data-checkout-login-notice hidden>Pred dokončením objednávky sa <a href="#profil">prihlás do profilu</a>, aby sa objednávka uložila do tvojej histórie.</p>
           <form class="checkout-card" data-checkout-form hidden>
             <h2>Dokončenie nákupu</h2>
-            <p class="checkout-note">Ukážkový formulár: objednávka sa nikam neodošle a platba sa nespracuje.</p>
+            <p class="checkout-note">Ukážkový formulár: objednávka sa nikam neodošle a platba sa nespracuje. Za každé celé euro získaš 1 vernostný bod.</p>
 
             <fieldset class="checkout-fieldset">
               <legend>Kontaktné údaje</legend>
@@ -237,6 +269,25 @@
     const checkoutForm = document.querySelector("[data-checkout-form]");
     const cardFields = document.querySelector("[data-card-fields]");
     const orderResult = document.querySelector("[data-order-result]");
+    const checkoutLoginNotice = document.querySelector("[data-checkout-login-notice]");
+    const profileForm = document.querySelector("[data-profile-form]");
+    const profileAccount = document.querySelector("[data-profile-account]");
+    const profileNotice = document.querySelector("[data-profile-notice]");
+    const orderHistory = document.querySelector("[data-order-history]");
+    const profileStorageKey = "smarthealth-profiles";
+    const activeProfileStorageKey = "smarthealth-active-profile";
+    let profiles = {};
+    let activeProfileId = null;
+    let profileStorageAvailable = true;
+    let profileStorageError = "";
+    try {
+      profiles = JSON.parse(localStorage.getItem(profileStorageKey) || "{}");
+      activeProfileId = localStorage.getItem(activeProfileStorageKey);
+    } catch (error) {
+      profileStorageAvailable = false;
+      profileStorageError = "Úložisko profilu nie je dostupné. Skús stránku otvoriť cez webový server alebo povoliť lokálne úložisko.";
+      console.error("Nepodarilo sa načítať lokálne údaje profilu.", error);
+    }
     const products = [
       { id: "uppervit-c", name: "UpperVit-C", category: "imunita", description: "Denná dávka obsahuje 600 mg štandardizovaného vitamínu C.", price: "42,60 €" },
       { id: "vitamin-d3-komplex", name: "Vitamín D3 komplex", category: "imunita", description: "Vitamín D3 získaný z lišajníka s vybranými kofaktormi.", price: "31,90 €" },
@@ -280,6 +331,82 @@
       currency: "EUR"
     });
 
+    function saveProfiles() {
+      try {
+        localStorage.setItem(profileStorageKey, JSON.stringify(profiles));
+      } catch (error) {
+        console.error("Nepodarilo sa uložiť profily.", error);
+        profileNotice.textContent = "Profil sa nepodarilo uložiť do prehliadača. Skontroluj dostupné miesto a nastavenia úložiska.";
+        return false;
+      }
+      return true;
+    }
+
+    function getActiveProfile() {
+      return activeProfileId ? profiles[activeProfileId] ?? null : null;
+    }
+
+    function renderOrderHistory(profile) {
+      orderHistory.replaceChildren();
+      if (profile.orders.length === 0) {
+        const emptyHistory = document.createElement("p");
+        emptyHistory.className = "history-empty";
+        emptyHistory.textContent = "Zatiaľ nemáš žiadne dokončené objednávky.";
+        orderHistory.append(emptyHistory);
+        return;
+      }
+
+      [...profile.orders].reverse().forEach((order) => {
+        const card = document.createElement("article");
+        card.className = "order-history-card";
+
+        const heading = document.createElement("div");
+        heading.className = "order-history-heading";
+        const date = document.createElement("h3");
+        date.textContent = new Date(order.date).toLocaleString("sk-SK");
+        const total = document.createElement("strong");
+        total.textContent = euroFormatter.format(order.total);
+        heading.append(date, total);
+        card.append(heading);
+
+        const itemList = document.createElement("ul");
+        order.items.forEach((item) => {
+          const listItem = document.createElement("li");
+          listItem.textContent = `${item.name} × ${item.quantity}`;
+          itemList.append(listItem);
+        });
+        card.append(itemList);
+
+        const delivery = document.createElement("p");
+        delivery.className = "order-history-delivery";
+        delivery.textContent = `Doručenie: ${order.customerName}, ${order.street}, ${order.postalCode} ${order.city} · ${order.email} · ${order.phone}`;
+        card.append(delivery);
+
+        const reward = document.createElement("p");
+        reward.className = "order-history-reward";
+        reward.textContent = `Platba: ${order.paymentMethod} · Získané body: ${order.points}`;
+        card.append(reward);
+        orderHistory.append(card);
+      });
+    }
+
+    function renderProfile() {
+      const profile = getActiveProfile();
+      profileForm.hidden = Boolean(profile) || !profileStorageAvailable;
+      profileAccount.hidden = !profile;
+      if (!profileStorageAvailable) {
+        profileNotice.textContent = profileStorageError;
+      } else if (profile) {
+        profileNotice.textContent = "";
+        document.querySelector("[data-profile-name]").textContent = profile.name;
+        document.querySelector("[data-loyalty-points]").textContent = String(profile.points);
+        renderOrderHistory(profile);
+      } else {
+        profileNotice.textContent = "";
+      }
+      checkoutLoginNotice.hidden = cart.size === 0 || Boolean(profile);
+    }
+
     function getProductPrice(product) {
       if (!product.price) return null;
       return Number(product.price.replace(/[^\d,]/g, "").replace(",", "."));
@@ -291,6 +418,7 @@
       const itemCount = entries.reduce((total, entry) => total + entry.quantity, 0);
       cartCount.textContent = String(itemCount);
       checkoutForm.hidden = itemCount === 0;
+      checkoutLoginNotice.hidden = itemCount === 0 || Boolean(getActiveProfile());
 
       if (entries.length === 0) {
         const emptyMessage = document.createElement("p");
@@ -373,6 +501,7 @@
     function createProductCard(product) {
       const card = document.createElement("article");
       card.className = "tile product-card";
+      card.dataset.productId = product.id;
 
       const image = document.createElement("img");
       image.src = product.image;
@@ -433,7 +562,26 @@
       renderProducts(container, featuredIds.map((id) => products.find((product) => product.id === id)));
     });
 
+    document.addEventListener("copy", (event) => {
+      const selection = window.getSelection();
+      if (!selection || selection.isCollapsed || selection.rangeCount === 0 || !event.clipboardData) return;
+
+      const range = selection.getRangeAt(0);
+      const startElement = range.startContainer.nodeType === Node.ELEMENT_NODE
+        ? range.startContainer
+        : range.startContainer.parentElement;
+      const endElement = range.endContainer.nodeType === Node.ELEMENT_NODE
+        ? range.endContainer
+        : range.endContainer.parentElement;
+      const heading = startElement?.closest(".product-card .tile-copy h2");
+      if (!heading || heading !== endElement?.closest(".product-card .tile-copy h2")) return;
+
+      event.clipboardData.setData("text/plain", selection.toString().trim());
+      event.preventDefault();
+    });
+
     renderCart();
+    renderProfile();
 
     const assistantContacts = {
       matej: { name: "Matej Novák", role: "Asistent zdravia", email: "zdravie@smarthealth.sk", phone: "+421 904 123 456", telephone: "+421904123456", hours: "Po – Pia, 8:00 – 18:00" },
@@ -444,9 +592,11 @@
       nina: { name: "Nina Vargová", role: "Asistentka porovnania", email: "porovnanie@smarthealth.sk", phone: "+421 904 123 461", telephone: "+421904123461", hours: "Po – Pia, 8:00 – 18:00" }
     };
 
-    function showView() {
-      const requestedView = window.location.hash.slice(1) || "domov";
+    let activeView = "domov";
+
+    function showView(requestedView = window.location.hash.slice(1) || new URLSearchParams(window.location.search).get("view") || window.history.state?.view || "domov") {
       const knownView = document.querySelector(`[data-panel="${requestedView}"]`) ? requestedView : "domov";
+      activeView = knownView;
 
       panels.forEach((panel) => {
         panel.hidden = panel.dataset.panel !== knownView;
@@ -459,8 +609,37 @@
           link.removeAttribute("aria-current");
         }
       });
+
+      window.scrollTo(0, 0);
     }
 
+    function navigateToView(view) {
+      const url = new URL(window.location.href);
+      url.hash = "";
+      if (view === "domov") {
+        url.searchParams.delete("view");
+      } else {
+        url.searchParams.set("view", view);
+      }
+
+      const method = activeView === view ? "replaceState" : "pushState";
+      window.history[method]({ view }, "", url);
+      showView(view);
+    }
+
+    document.addEventListener("click", (event) => {
+      if (!(event.target instanceof Element)) return;
+      const link = event.target.closest('a[href^="#"]');
+      if (!(link instanceof HTMLAnchorElement)) return;
+
+      const requestedView = link.hash.slice(1);
+      if (!document.querySelector(`[data-panel="${requestedView}"]`)) return;
+
+      event.preventDefault();
+      navigateToView(requestedView);
+    });
+
+    window.addEventListener("popstate", showView);
     window.addEventListener("hashchange", showView);
     showView();
 
@@ -509,10 +688,45 @@
     checkoutForm.addEventListener("submit", (event) => {
       event.preventDefault();
       if (cart.size === 0) return;
+      const profile = getActiveProfile();
+      if (!profile) {
+        checkoutLoginNotice.hidden = false;
+        navigateToView("profil");
+        return;
+      }
 
-      const firstName = checkoutForm.elements.namedItem("name").value.trim().split(/\s+/)[0];
+      const customerName = checkoutForm.elements.namedItem("name").value.trim();
+      if (!customerName) return;
+      const firstName = customerName.split(/\s+/)[0];
       const selectedPayment = checkoutForm.querySelector('input[name="payment"]:checked');
       const paymentMethod = selectedPayment.value === "karta" ? "platba kartou" : "dobierka";
+      const orderItems = Array.from(cart.values()).map(({ product, quantity }) => ({
+        name: product.name,
+        quantity,
+        price: getProductPrice(product)
+      }));
+      const total = orderItems.reduce((sum, item) => sum + (item.price ?? 0) * item.quantity, 0);
+      const totalCents = Math.round(total * 100);
+      const points = Math.floor(totalCents / 100);
+      profile.orders.push({
+        date: new Date().toISOString(),
+        customerName,
+        email: checkoutForm.elements.namedItem("email").value.trim(),
+        phone: checkoutForm.elements.namedItem("phone").value.trim(),
+        street: checkoutForm.elements.namedItem("street").value.trim(),
+        city: checkoutForm.elements.namedItem("city").value.trim(),
+        postalCode: checkoutForm.elements.namedItem("postalCode").value.trim(),
+        paymentMethod,
+        items: orderItems,
+        total: totalCents / 100,
+        points
+      });
+      profile.points += points;
+      if (!saveProfiles()) {
+        profile.orders.pop();
+        profile.points -= points;
+        return;
+      }
       cart.clear();
       checkoutForm.reset();
       cardFields.hidden = true;
@@ -522,6 +736,60 @@
       });
       orderResult.textContent = `Ďakujeme, ${firstName}! Ukážkový nákup s platbou: ${paymentMethod} je dokončený. Objednávka nebola odoslaná a platba neprebehla.`;
       orderResult.hidden = false;
+      renderCart();
+      renderProfile();
+    });
+
+    profileForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!profileStorageAvailable) return;
+
+      const name = profileForm.elements.namedItem("profileName").value.trim();
+      const password = profileForm.elements.namedItem("profilePassword").value;
+      if (!name) {
+        profileNotice.textContent = "Zadaj meno a priezvisko.";
+        return;
+      }
+      if (password !== "1111") {
+        profileNotice.textContent = "Nesprávne heslo. Pre demo profil zadaj 1111.";
+        return;
+      }
+
+      const profileId = name.toLocaleLowerCase("sk-SK");
+      const existingProfile = profiles[profileId];
+      if (existingProfile) {
+        existingProfile.orders ??= [];
+        existingProfile.points ??= 0;
+        existingProfile.name = name;
+      } else {
+        profiles[profileId] = { name, points: 0, orders: [] };
+      }
+
+      if (!saveProfiles()) return;
+      try {
+        localStorage.setItem(activeProfileStorageKey, profileId);
+      } catch (error) {
+        console.error("Nepodarilo sa uložiť prihlásenie.", error);
+        profileNotice.textContent = "Prihlásenie sa nepodarilo uložiť do prehliadača. Skontroluj nastavenia úložiska.";
+        return;
+      }
+
+      activeProfileId = profileId;
+      profileForm.reset();
+      renderProfile();
+      renderCart();
+    });
+
+    document.querySelector("[data-profile-logout]").addEventListener("click", () => {
+      try {
+        localStorage.removeItem(activeProfileStorageKey);
+      } catch (error) {
+        console.error("Nepodarilo sa odhlásiť.", error);
+        profileNotice.textContent = "Odhlásenie sa nepodarilo. Skús to znova.";
+        return;
+      }
+      activeProfileId = null;
+      renderProfile();
       renderCart();
     });
 
