@@ -367,6 +367,49 @@ body {
   text-decoration: none;
 }
 
+.currency-picker {
+  min-width: 64px;
+  display: grid;
+  gap: 1px;
+}
+
+.currency-picker label {
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1;
+}
+
+.currency-picker select {
+  width: 64px;
+  min-height: 27px;
+  padding: 2px 3px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 11px;
+}
+
+.currency-picker select:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 2px;
+}
+
+.currency-picker .currency-rate-status {
+  max-width: 140px;
+  display: none;
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.15;
+}
+
+.currency-picker .currency-rate-status[data-state="error"] {
+  display: block;
+  color: var(--red-dark);
+  white-space: normal;
+}
+
 .cart-count {
   min-width: 20px;
   min-height: 20px;
@@ -1183,12 +1226,30 @@ body {
   }
 
   .top-actions {
-    gap: 14px;
+    gap: 8px;
   }
 
   .top-actions a {
     gap: 5px;
     font-size: 12px;
+  }
+
+  .currency-picker {
+    width: 60px;
+    min-width: 60px;
+  }
+
+  .currency-picker label {
+    display: none;
+  }
+
+  .currency-picker select {
+    width: 60px;
+  }
+
+  .currency-picker .currency-rate-status {
+    max-width: 72px;
+    white-space: normal;
   }
 
   .workspace {
@@ -1235,6 +1296,36 @@ body {
 }
 
 @media (max-width: 380px) {
+  .topbar {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .brand-logo,
+  .brand-logo img {
+    width: 100px;
+  }
+
+  .top-actions {
+    gap: 5px;
+  }
+
+  .currency-picker {
+    width: 58px;
+    min-width: 58px;
+  }
+
+  .currency-picker select,
+  .currency-picker .currency-rate-status {
+    width: 58px;
+    max-width: 58px;
+  }
+
+  .top-actions a[data-view="profil"] {
+    gap: 0;
+    font-size: 0;
+  }
+
   .workspace {
     grid-template-columns: 108px minmax(0, 1fr);
   }
