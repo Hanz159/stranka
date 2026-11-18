@@ -71,7 +71,7 @@
             <p class="home-eyebrow">SmartHealth · zdravie, krása, starostlivosť</p>
             <h1>Vyberte si starostlivosť, ktorá vám vyhovuje</h1>
             <p>Objavte produkty pre každodennú pohodu a starostlivosť o pleť.</p>
-            <a class="home-cta" href="#imunita">Preskúmať produkty</a>
+            <a class="home-cta" href="#imunita" data-random-category>Preskúmať produkty</a>
           </div>
           <section class="showcase-section" aria-labelledby="top-products-heading">
             <div class="section-heading">
@@ -105,6 +105,33 @@
         <section class="page-panel" id="aromaterapia" data-panel="aromaterapia" hidden>
           <div class="section-heading"><h1>Aromaterapia</h1></div>
           <div class="tile-grid product-grid" data-category-products="aromaterapia" aria-label="Produkty na aromaterapiu"></div>
+        </section>
+
+        <section class="page-panel" id="produkt" data-panel="produkt" hidden>
+          <nav class="product-breadcrumb" aria-label="Drobečková navigácia">
+            <a href="#domov">Domov</a>
+            <span aria-hidden="true">/</span>
+            <a data-product-category-link></a>
+            <span aria-hidden="true">/</span>
+            <span data-product-breadcrumb-name></span>
+          </nav>
+          <div class="product-detail">
+            <div class="product-detail-image">
+              <img data-product-detail-image alt="">
+            </div>
+            <div class="product-detail-copy">
+              <p class="product-detail-category" data-product-detail-category></p>
+              <h1 data-product-detail-name></h1>
+              <p class="product-detail-code">Kód produktu: <span data-product-detail-code></span></p>
+              <p class="product-detail-description" data-product-detail-description></p>
+              <p class="product-detail-price" data-product-detail-price></p>
+              <button class="add-to-cart product-detail-add" type="button" data-cart-action="add" data-product-id>Pridať do košíka</button>
+            </div>
+          </div>
+          <section class="showcase-section product-related" data-product-related-section hidden>
+            <div class="section-heading"><h2>Ďalšie produkty z kategórie</h2></div>
+            <div class="tile-grid product-grid" data-product-related aria-label="Ďalšie produkty z rovnakej kategórie"></div>
+          </section>
         </section>
 
         <section class="page-panel" id="asistenti" data-panel="asistenti" hidden>
@@ -352,6 +379,7 @@
       plet: "Starostlivosť o pleť",
       aromaterapia: "Aromaterapia"
     };
+    const randomProductCategories = ["imunita", "vitaminy", "plet", "aromaterapia"];
     const featuredProducts = {
       top: ["uppervit-c", "vitamin-d3-komplex", "vj-serum"],
       recommended: ["kurkuma-komplex", "vj-hydrogel", "olej-31-rastlin"]
@@ -579,15 +607,20 @@
       image.loading = "lazy";
       image.decoding = "async";
 
-      const imageContainer = document.createElement("div");
+      const imageContainer = document.createElement("a");
       imageContainer.className = "product-image";
+      imageContainer.href = `#produkt/${product.id}`;
+      imageContainer.setAttribute("aria-label", `Zobraziť detail produktu ${product.name}`);
       imageContainer.append(image);
 
       const copy = document.createElement("div");
       copy.className = "tile-copy";
 
       const name = document.createElement("h2");
-      name.textContent = product.name;
+      const nameLink = document.createElement("a");
+      nameLink.href = `#produkt/${product.id}`;
+      nameLink.textContent = product.name;
+      name.append(nameLink);
       copy.append(name);
 
       const description = document.createElement("p");
@@ -620,6 +653,28 @@
 
       card.append(imageContainer, copy, footer);
       return card;
+    }
+
+    function renderProductDetail(product) {
+      const categoryLink = document.querySelector("[data-product-category-link]");
+      categoryLink.href = `#${product.category}`;
+      categoryLink.textContent = categoryNames[product.category];
+      document.querySelector("[data-product-breadcrumb-name]").textContent = product.name;
+
+      const image = document.querySelector("[data-product-detail-image]");
+      image.src = product.image;
+      image.alt = `Balenie produktu ${product.name}`;
+      document.querySelector("[data-product-detail-category]").textContent = categoryNames[product.category];
+      document.querySelector("[data-product-detail-name]").textContent = product.name;
+      document.querySelector("[data-product-detail-code]").textContent = product.id;
+      document.querySelector("[data-product-detail-description]").textContent = product.description;
+      document.querySelector("[data-product-detail-price]").textContent = product.price || "Cena nie je uvedená";
+      document.querySelector(".product-detail-add").dataset.productId = product.id;
+
+      const relatedProducts = products.filter((item) => item.category === product.category && item.id !== product.id);
+      const relatedContainer = document.querySelector("[data-product-related]");
+      relatedContainer.replaceChildren(...relatedProducts.map((item) => createProductCard(item, false)));
+      document.querySelector("[data-product-related-section]").hidden = relatedProducts.length === 0;
     }
 
     function renderProducts(container, items, showCategoryLink = true) {
@@ -667,6 +722,13 @@
 
     let activeView = "domov";
 
+    function isKnownView(view) {
+      return typeof view === "string" && (
+        Array.from(panels).some((panel) => panel.dataset.panel === view)
+        || products.some((product) => view === `produkt/${product.id}`)
+      );
+    }
+
     function showView(requestedView) {
       const requestedViews = typeof requestedView === "string" && requestedView
         ? [requestedView]
@@ -675,22 +737,28 @@
             new URLSearchParams(window.location.search).get("view"),
             window.history.state?.view
           ];
-      const knownView = requestedViews.find((view) => Array.from(panels).some((panel) => panel.dataset.panel === view)) || "domov";
+      const knownView = requestedViews.find(isKnownView) || "domov";
+      const product = products.find((item) => knownView === `produkt/${item.id}`);
+      const panelView = product ? "produkt" : knownView;
       activeView = knownView;
 
       panels.forEach((panel) => {
-        panel.hidden = panel.dataset.panel !== knownView;
+        panel.hidden = panel.dataset.panel !== panelView;
       });
 
       navigationLinks.forEach((link) => {
-        if (link.dataset.view === knownView) {
+        if (link.dataset.view === (product?.category || panelView)) {
           link.setAttribute("aria-current", "page");
         } else {
           link.removeAttribute("aria-current");
         }
       });
 
-      if (knownView === "kontakt") {
+      if (product) {
+        renderProductDetail(product);
+      }
+
+      if (panelView === "kontakt") {
         const map = document.querySelector(".map-frame iframe");
         if (map?.dataset.src) {
           map.src = map.dataset.src;
@@ -716,8 +784,10 @@
       const link = event.target.closest('a[href^="#"]');
       if (!(link instanceof HTMLAnchorElement)) return;
 
-      const requestedView = link.hash.slice(1);
-      if (!document.querySelector(`[data-panel="${requestedView}"]`)) return;
+      const requestedView = link.hasAttribute("data-random-category")
+        ? randomProductCategories[Math.floor(Math.random() * randomProductCategories.length)]
+        : link.hash.slice(1);
+      if (!isKnownView(requestedView)) return;
 
       event.preventDefault();
       navigateToView(requestedView);
@@ -729,7 +799,7 @@
       window.location.hash.slice(1),
       new URLSearchParams(window.location.search).get("view"),
       window.history.state?.view
-    ].find((view) => Array.from(panels).some((panel) => panel.dataset.panel === view)) || "domov";
+    ].find(isKnownView) || "domov";
     navigateToView(initialView, true);
 
     document.querySelector(".content").addEventListener("click", (event) => {
