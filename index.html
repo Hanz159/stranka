@@ -701,16 +701,12 @@
       window.scrollTo(0, 0);
     }
 
-    function navigateToView(view) {
+    function navigateToView(view, replaceHistory = false) {
       const url = new URL(window.location.href);
-      url.hash = "";
-      if (view === "domov") {
-        url.searchParams.delete("view");
-      } else {
-        url.searchParams.set("view", view);
-      }
+      url.searchParams.delete("view");
+      url.hash = view;
 
-      const method = activeView === view ? "replaceState" : "pushState";
+      const method = replaceHistory || activeView === view ? "replaceState" : "pushState";
       window.history[method]({ view }, "", url);
       showView(view);
     }
@@ -729,7 +725,12 @@
 
     window.addEventListener("popstate", showView);
     window.addEventListener("hashchange", showView);
-    navigateToView("domov");
+    const initialView = [
+      window.location.hash.slice(1),
+      new URLSearchParams(window.location.search).get("view"),
+      window.history.state?.view
+    ].find((view) => Array.from(panels).some((panel) => panel.dataset.panel === view)) || "domov";
+    navigateToView(initialView, true);
 
     document.querySelector(".content").addEventListener("click", (event) => {
       if (!(event.target instanceof Element)) return;
