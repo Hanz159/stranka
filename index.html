@@ -5,13 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SmartHealth</title>
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="img/smarthealt.webp" as="image" type="image/webp" fetchpriority="high">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;500;600;700&amp;family=Lora:wght@500;600;700&amp;display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;500;600;700&amp;family=Lora:wght@500;600;700&amp;display=swap"></noscript>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <div class="app-shell">
     <header class="topbar">
       <a class="brand-logo" href="#domov" aria-label="SmartHealth, úvodná stránka">
-        <img src="img/smarthealt.png" alt="SmartHealth – zdravie, krása, starostlivosť">
+        <picture>
+          <source srcset="img/smarthealt.webp" type="image/webp">
+          <img src="img/smarthealt.png" alt="SmartHealth – zdravie, krása, starostlivosť" fetchpriority="high">
+        </picture>
       </a>
       <div class="header-message">
         <span class="header-message-icon" aria-hidden="true">
@@ -189,7 +197,7 @@
           </div>
           <div class="order-result" data-order-result role="status" aria-live="polite" hidden></div>
           <p class="checkout-login-notice" data-checkout-login-notice hidden>Pred dokončením objednávky sa <a href="#profil">prihlás do profilu</a>, aby sa objednávka uložila do tvojej histórie.</p>
-          <form class="checkout-card" data-checkout-form hidden>
+          <form class="checkout-card" data-checkout-form hidden novalidate>
             <h2>Dokončenie nákupu</h2>
             <p class="checkout-note">Ukážkový formulár: objednávka sa nikam neodošle a platba sa nespracuje. Za každých 100 bodov získaš 1 % zľavu (najviac 25 %); za každé celé euro po zľave získaš 1 bod.</p>
 
@@ -560,7 +568,7 @@
         : "";
     }
 
-    function createProductCard(product) {
+    function createProductCard(product, showCategoryLink = true) {
       const card = document.createElement("article");
       card.className = "tile product-card";
       card.dataset.productId = product.id;
@@ -596,27 +604,30 @@
         footer.append(price);
       }
 
-      const categoryLink = document.createElement("a");
-      categoryLink.href = `#${product.category}`;
-      categoryLink.textContent = `Zobraziť kategóriu: ${categoryNames[product.category]}`;
+      if (showCategoryLink) {
+        const categoryLink = document.createElement("a");
+        categoryLink.href = `#${product.category}`;
+        categoryLink.textContent = `Zobraziť kategóriu: ${categoryNames[product.category]}`;
+        footer.append(categoryLink);
+      }
       const addButton = document.createElement("button");
       addButton.type = "button";
       addButton.className = "add-to-cart";
       addButton.dataset.cartAction = "add";
       addButton.dataset.productId = product.id;
       addButton.textContent = "Pridať do košíka";
-      footer.append(categoryLink, addButton);
+      footer.append(addButton);
 
       card.append(imageContainer, copy, footer);
       return card;
     }
 
-    function renderProducts(container, items) {
-      items.forEach((product) => container.append(createProductCard(product)));
+    function renderProducts(container, items, showCategoryLink = true) {
+      items.forEach((product) => container.append(createProductCard(product, showCategoryLink)));
     }
 
     document.querySelectorAll("[data-category-products]").forEach((container) => {
-      renderProducts(container, products.filter((product) => product.category === container.dataset.categoryProducts));
+      renderProducts(container, products.filter((product) => product.category === container.dataset.categoryProducts), false);
     });
 
     document.querySelectorAll("[data-home-products]").forEach((container) => {
@@ -718,7 +729,7 @@
 
     window.addEventListener("popstate", showView);
     window.addEventListener("hashchange", showView);
-    showView();
+    navigateToView("domov");
 
     document.querySelector(".content").addEventListener("click", (event) => {
       if (!(event.target instanceof Element)) return;
@@ -778,7 +789,23 @@
       );
     });
 
-    checkoutForm.elements.namedItem("cardExpiry").addEventListener("input", (event) => {
+    function validateCardExpiry(input) {
+      const match = /^(0[1-9]|1[0-2])\/(\d{2})$/.exec(input.value);
+      if (!match) {
+        input.setCustomValidity(input.value ? "Zadajte platný údaj." : "");
+        return;
+      }
+
+      const now = new Date();
+      const expiryYear = 2000 + Number(match[2]);
+      const expiryMonth = Number(match[1]);
+      const isExpired = expiryYear < now.getFullYear()
+        || (expiryYear === now.getFullYear() && expiryMonth < now.getMonth() + 1);
+      input.setCustomValidity(isExpired ? "Zadajte platný údaj." : "");
+    }
+
+    const cardExpiryInput = checkoutForm.elements.namedItem("cardExpiry");
+    cardExpiryInput.addEventListener("input", (event) => {
       const input = event.currentTarget;
       const digitsBeforeCaret = input.value.slice(0, input.selectionStart).replace(/\D/g, "").length;
       const digits = input.value.replace(/\D/g, "").slice(0, 4);
@@ -787,10 +814,14 @@
         : digits.length === 2 ? `${digits}/` : digits;
       const caretPosition = digitsBeforeCaret + (digitsBeforeCaret >= 2 && digits.length >= 2 ? 1 : 0);
       input.setSelectionRange(caretPosition, caretPosition);
+      validateCardExpiry(input);
     });
+    cardExpiryInput.addEventListener("change", (event) => validateCardExpiry(event.currentTarget));
 
     checkoutForm.addEventListener("submit", (event) => {
       event.preventDefault();
+      validateCardExpiry(cardExpiryInput);
+      if (!checkoutForm.reportValidity()) return;
       if (cart.size === 0) return;
       const profile = getActiveProfile();
       if (!profile) {
