@@ -63,6 +63,18 @@
 
     <div class="workspace">
       <aside class="sidebar">
+        <form class="product-search" role="search" data-product-search>
+          <label for="product-search-input">Vyhľadať produkt</label>
+          <div class="product-search-control">
+            <input id="product-search-input" type="search" name="q" placeholder="Hľadať produkt…" autocomplete="off" data-product-search-input>
+            <button type="submit" aria-label="Vyhľadať produkty">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <circle cx="10.8" cy="10.8" r="6.8"></circle>
+                <path d="m16 16 5 5"></path>
+              </svg>
+            </button>
+          </div>
+        </form>
         <nav class="side-nav" aria-label="Kategórie">
           <a href="#domov" data-view="domov" aria-current="page">Domov</a>
           <a href="#imunita" data-view="imunita">Imunita</a>
@@ -114,6 +126,15 @@
         <section class="page-panel" id="aromaterapia" data-panel="aromaterapia" hidden>
           <div class="section-heading"><h1>Aromaterapia</h1></div>
           <div class="tile-grid product-grid" data-category-products="aromaterapia" aria-label="Produkty na aromaterapiu"></div>
+        </section>
+
+        <section class="page-panel" id="vyhladavanie" data-panel="vyhladavanie" hidden>
+          <div class="section-heading">
+            <h1 data-search-heading>Výsledky vyhľadávania</h1>
+          </div>
+          <p class="search-count" data-search-count aria-live="polite"></p>
+          <div class="tile-grid product-grid" data-search-results aria-live="polite"></div>
+          <p class="search-empty" data-search-empty hidden>Nenašli sa žiadne produkty. Skús iný názov alebo výraz.</p>
         </section>
 
         <section class="page-panel" id="produkt" data-panel="produkt" hidden>
@@ -318,6 +339,12 @@
       if (!content.contains(panel)) content.append(panel);
     });
     const navigationLinks = document.querySelectorAll("[data-view]");
+    const productSearchForm = document.querySelector("[data-product-search]");
+    const productSearchInput = document.querySelector("[data-product-search-input]");
+    const searchHeading = document.querySelector("[data-search-heading]");
+    const searchCount = document.querySelector("[data-search-count]");
+    const searchResults = document.querySelector("[data-search-results]");
+    const searchEmpty = document.querySelector("[data-search-empty]");
     const currencySelect = document.querySelector("[data-currency-select]");
     const currencyStatus = document.querySelector("[data-currency-status]");
     const assistantCards = document.querySelectorAll(".assistant-card");
@@ -697,6 +724,25 @@
       document.querySelector("[data-product-related-section]").hidden = relatedProducts.length === 0;
     }
 
+    function normalizeSearchText(value) {
+      return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("sk");
+    }
+
+    function renderSearchResults(query) {
+      const normalizedQuery = normalizeSearchText(query.trim());
+      const matches = products.filter((product) => {
+        const searchableText = normalizeSearchText(
+          `${product.name} ${product.description} ${categoryNames[product.category]}`
+        );
+        return searchableText.includes(normalizedQuery);
+      });
+
+      searchHeading.textContent = `Výsledky pre „${query}“`;
+      searchCount.textContent = `${matches.length} ${matches.length === 1 ? "produkt" : matches.length >= 2 && matches.length <= 4 ? "produkty" : "produktov"}`;
+      searchResults.replaceChildren(...matches.map((product) => createProductCard(product, false)));
+      searchEmpty.hidden = matches.length > 0;
+    }
+
     function refreshDisplayedCurrency() {
       document.querySelectorAll(".product-card").forEach((card) => {
         const product = products.find((item) => item.id === card.dataset.productId);
@@ -800,10 +846,23 @@
 
     let activeView = "domov";
 
+    function getSearchQuery(view) {
+      const prefix = "vyhladavanie/";
+      if (typeof view !== "string" || !view.startsWith(prefix)) return null;
+
+      try {
+        const query = decodeURIComponent(view.slice(prefix.length)).trim();
+        return query || null;
+      } catch {
+        return null;
+      }
+    }
+
     function isKnownView(view) {
       return typeof view === "string" && (
-        Array.from(panels).some((panel) => panel.dataset.panel === view)
+        Array.from(panels).some((panel) => panel.dataset.panel === view && view !== "vyhladavanie")
         || products.some((product) => view === `produkt/${product.id}`)
+        || getSearchQuery(view) !== null
       );
     }
 
@@ -817,7 +876,8 @@
           ];
       const knownView = requestedViews.find(isKnownView) || "domov";
       const product = products.find((item) => knownView === `produkt/${item.id}`);
-      const panelView = product ? "produkt" : knownView;
+      const searchQuery = getSearchQuery(knownView);
+      const panelView = product ? "produkt" : searchQuery !== null ? "vyhladavanie" : knownView;
       activeView = knownView;
 
       panels.forEach((panel) => {
@@ -834,6 +894,10 @@
 
       if (product) {
         renderProductDetail(product);
+      }
+      if (searchQuery !== null) {
+        productSearchInput.value = searchQuery;
+        renderSearchResults(searchQuery);
       }
 
       if (panelView === "kontakt") {
@@ -856,6 +920,17 @@
       window.history[method]({ view }, "", url);
       showView(view);
     }
+
+    productSearchForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const query = productSearchInput.value.trim();
+      if (!query) {
+        productSearchInput.focus();
+        return;
+      }
+
+      navigateToView(`vyhladavanie/${encodeURIComponent(query)}`);
+    });
 
     document.addEventListener("click", (event) => {
       if (!(event.target instanceof Element)) return;
