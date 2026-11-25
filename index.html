@@ -66,7 +66,7 @@
         <form class="product-search" role="search" data-product-search>
           <label for="product-search-input">Vyhľadať produkt</label>
           <div class="product-search-control">
-            <input id="product-search-input" type="search" name="q" placeholder="Hľadať produkt…" autocomplete="off" data-product-search-input>
+            <input id="product-search-input" type="search" name="q" placeholder="Hľadať produkt…" autocomplete="off" aria-autocomplete="list" aria-controls="product-search-suggestions" aria-expanded="false" data-product-search-input>
             <button type="submit" aria-label="Vyhľadať produkty">
               <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                 <circle cx="10.8" cy="10.8" r="6.8"></circle>
@@ -74,6 +74,7 @@
               </svg>
             </button>
           </div>
+          <div class="search-suggestions" id="product-search-suggestions" data-search-suggestions role="listbox" aria-label="Návrhy produktov" hidden></div>
         </form>
         <nav class="side-nav" aria-label="Kategórie">
           <a href="#domov" data-view="domov" aria-current="page">Domov</a>
@@ -341,6 +342,7 @@
     const navigationLinks = document.querySelectorAll("[data-view]");
     const productSearchForm = document.querySelector("[data-product-search]");
     const productSearchInput = document.querySelector("[data-product-search-input]");
+    const searchSuggestions = document.querySelector("[data-search-suggestions]");
     const searchHeading = document.querySelector("[data-search-heading]");
     const searchCount = document.querySelector("[data-search-count]");
     const searchResults = document.querySelector("[data-search-results]");
@@ -728,19 +730,90 @@
       return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("sk");
     }
 
-    function renderSearchResults(query) {
+    function getMatchingProducts(query) {
       const normalizedQuery = normalizeSearchText(query.trim());
-      const matches = products.filter((product) => {
-        const searchableText = normalizeSearchText(
-          `${product.name} ${product.description} ${categoryNames[product.category]}`
-        );
-        return searchableText.includes(normalizedQuery);
-      });
+      if (!normalizedQuery) return [];
+
+      return products
+        .map((product, index) => {
+          const normalizedName = normalizeSearchText(product.name);
+          const matchIndex = normalizedName.indexOf(normalizedQuery);
+          if (matchIndex === -1) return null;
+
+          const relevance = normalizedName === normalizedQuery
+            ? 0
+            : matchIndex === 0
+            ? 1
+            : normalizedName[matchIndex - 1] === " "
+            ? 2
+            : 3;
+          return { product, index, matchIndex, relevance };
+        })
+        .filter(Boolean)
+        .sort((first, second) =>
+          first.relevance - second.relevance ||
+          first.matchIndex - second.matchIndex ||
+          first.index - second.index
+        )
+        .map(({ product }) => product);
+    }
+
+    function renderSearchResults(query) {
+      const matches = getMatchingProducts(query);
 
       searchHeading.textContent = `Výsledky pre „${query}“`;
       searchCount.textContent = `${matches.length} ${matches.length === 1 ? "produkt" : matches.length >= 2 && matches.length <= 4 ? "produkty" : "produktov"}`;
       searchResults.replaceChildren(...matches.map((product) => createProductCard(product, false)));
       searchEmpty.hidden = matches.length > 0;
+    }
+
+    function closeSearchSuggestions() {
+      searchSuggestions.hidden = true;
+      productSearchInput.setAttribute("aria-expanded", "false");
+    }
+
+    function renderSearchSuggestions(query) {
+      const trimmedQuery = query.trim();
+      if (!trimmedQuery) {
+        closeSearchSuggestions();
+        return;
+      }
+
+      const matches = getMatchingProducts(trimmedQuery).slice(0, 5);
+      searchSuggestions.replaceChildren();
+
+      if (matches.length === 0) {
+        const emptyMessage = document.createElement("p");
+        emptyMessage.className = "search-suggestions-empty";
+        emptyMessage.textContent = "Nenašiel sa žiadny produkt.";
+        searchSuggestions.append(emptyMessage);
+      } else {
+        matches.forEach((product) => {
+          const option = document.createElement("button");
+          option.type = "button";
+          option.className = "search-suggestion";
+          option.setAttribute("role", "option");
+          option.dataset.productId = product.id;
+
+          const image = document.createElement("img");
+          image.src = product.image;
+          image.alt = "";
+          image.loading = "lazy";
+
+          const copy = document.createElement("span");
+          copy.className = "search-suggestion-copy";
+          const name = document.createElement("strong");
+          name.textContent = product.name;
+          const category = document.createElement("small");
+          category.textContent = categoryNames[product.category];
+          copy.append(name, category);
+          option.append(image, copy);
+          searchSuggestions.append(option);
+        });
+      }
+
+      searchSuggestions.hidden = false;
+      productSearchInput.setAttribute("aria-expanded", "true");
     }
 
     function refreshDisplayedCurrency() {
@@ -929,7 +1002,29 @@
         return;
       }
 
+      closeSearchSuggestions();
       navigateToView(`vyhladavanie/${encodeURIComponent(query)}`);
+    });
+
+    productSearchInput.addEventListener("input", () => {
+      renderSearchSuggestions(productSearchInput.value);
+    });
+
+    productSearchInput.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeSearchSuggestions();
+    });
+
+    searchSuggestions.addEventListener("click", (event) => {
+      if (!(event.target instanceof Element)) return;
+      const suggestion = event.target.closest("[data-product-id]");
+      if (!suggestion) return;
+
+      closeSearchSuggestions();
+      navigateToView(`produkt/${suggestion.dataset.productId}`);
+    });
+
+    document.addEventListener("click", (event) => {
+      if (!productSearchForm.contains(event.target)) closeSearchSuggestions();
     });
 
     document.addEventListener("click", (event) => {
